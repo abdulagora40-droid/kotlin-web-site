@@ -1,23 +1,35 @@
-[//]: # (title: Welcome to our tour of Kotlin!)
+name: Build Telegram APK
 
-<web-summary>Take the Kotlin tour to quickly grasp the fundamentals of the Kotlin programming language.</web-summary>
+on:
+  workflow_dispatch:
 
-> These tours can be completed entirely within your browser. There is no installation required.
-> 
-{ style = "note" }
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-Quickly learn the essentials of the Kotlin programming language through our tours.
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-<p></p> <!-- workaround for MRK057: Paragraph can only contain inline elements -->
-<panels columns="2" id="kotlin-tour-starting-page">
-    <panel>
-        <title>Beginner</title>
-        <p>Grasp the fundamentals.</p>
-        <a href="kotlin-tour-hello-world.md" as="button" icon="arrow-right" icon-position="right" progress-aware="true" id="kotlin-tour-start-beginner">Start</a>
-    </panel>
-    <panel>
-        <title>Intermediate</title>
-        <p>Take your understanding of Kotlin to&nbsp;the next level.</p>
-        <a href="kotlin-tour-intermediate-extension-functions.md" as="button" icon="arrow-right" icon-position="right" progress-aware="true" id="kotlin-tour-start-intermediate">Start</a>
-    </panel>
-</panels>
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleAfatDebug --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: telegram-custom-debug-apk
+          path: TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
